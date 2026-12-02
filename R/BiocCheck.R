@@ -370,6 +370,9 @@ BiocCheckSource <- function(.BiocPackage, debug, dots) {
         }
     }
 
+    handleCheck("Checking that R, vignette, and example code parses...")
+    parsedCode <- parseFiles(.BiocPackage)
+
     if (.isNULLorFALSE(dots[["no-check-library-calls"]])) {
         handleCheck("Checking package installation calls in R code...")
         checkPkgInstallCalls(.BiocPackage)
@@ -377,7 +380,6 @@ BiocCheckSource <- function(.BiocPackage, debug, dots) {
 
     package_dir <- .BiocPackage$sourceDir
     package_name <- .BiocPackage$packageName
-    parsedCode <- parseFiles(.BiocPackage)
 
     if (.isNULLorFALSE(dots[["no-check-install-self"]])) {
         handleCheck(sprintf(

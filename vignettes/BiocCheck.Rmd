@@ -457,6 +457,16 @@ information.
 [5]: https://cran.r-project.org/doc/manuals/r-release/R-exts.html#Non_002dSweave-vignettes
 
 
+## Checking That Code Parses
+
+**Checking that R, vignette, and example code parses...** (`ERROR`)
+
+`BiocCheck` parses the code in the `R` directory, the code chunks of the
+vignettes, and the examples in the `man` pages for several of its checks.
+Code that cannot be parsed, such as an incomplete expression in an
+`@examples` block, is reported with the file name and the parser's message.
+Checks that rely on parsing skip those files.
+
 ## Checking Install or Update Package Calls in R code
 
 Can be disabled with `--no-check-library-calls` and `--no-check-install-self`.
