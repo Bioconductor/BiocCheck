@@ -119,9 +119,10 @@ checkForValueSection <- function(.BiocPackage) {
         },
         logical(1L)
     )
-    isInternal <- unlist(
-        Map(.isInternalRd, rd = all_rds, tags = all_tags),
-        use.names = FALSE
+    isInternal <- vapply(
+        seq_along(all_rds),
+        function(i) .isInternalRd(all_rds[[i]], tags = all_tags[[i]]),
+        logical(1L)
     )
     docTypes[isInternal] <- "internal"
     isData <- docTypes == "data"
