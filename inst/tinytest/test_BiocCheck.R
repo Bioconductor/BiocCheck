@@ -674,6 +674,33 @@ BiocCheck:::checkDeprecatedPackages(.bioctest)
 checkCounter("Depending on multicore didn't cause error!")
 unlink(temp_dir, recursive = TRUE)
 
+## status file downloads that fail do not halt BiocCheck
+old_cache <- Sys.getenv("R_USER_CACHE_DIR", NA_character_)
+Sys.setenv(R_USER_CACHE_DIR = tempfile())
+
+## not cached and cannot be downloaded: NA instead of an error
+expect_identical(
+    BiocCheck:::get_status_file_cache("http://127.0.0.1:9/meat-index.dcf"),
+    NA_character_
+)
+
+## cached, then the refresh fails: the cached copy is used
+status_lines <- c("Package: pkgA", "PackageStatus: Deprecated")
+status_src <- tempfile(fileext = ".dcf")
+writeLines(status_lines, status_src)
+status_url <- paste0("file://", status_src)
+cached <- BiocCheck:::get_status_file_cache(status_url)
+expect_identical(readLines(cached), status_lines)
+unlink(status_src)
+expect_identical(BiocCheck:::get_status_file_cache(status_url), cached)
+expect_identical(readLines(cached), status_lines)
+
+if (is.na(old_cache)) {
+    Sys.unsetenv("R_USER_CACHE_DIR")
+} else {
+    Sys.setenv(R_USER_CACHE_DIR = old_cache)
+}
+
 # parseFile ---------------------------------------------------------------
 cli::cli_h3("parseFile")
 

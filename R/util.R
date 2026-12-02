@@ -123,6 +123,8 @@ get_deprecated_status_db_url <- function(version) {
     )
 }
 
+## Returns the local path to the cached status file, or NA when it is not
+## cached and cannot be downloaded
 #' @importFrom BiocFileCache BiocFileCache bfcquery bfcneedsupdate bfcdownload
 #' @importFrom BiocFileCache bfcrpath
 get_status_file_cache <- function(url) {
@@ -130,15 +132,25 @@ get_status_file_cache <- function(url) {
     bfc <- BiocFileCache(cache, ask = FALSE)
 
     bquery <- bfcquery(bfc, url, "rname", exact = TRUE)
-    if (identical(nrow(bquery), 1L) && bfcneedsupdate(bfc, bquery[["rid"]]))
-        bfcdownload(x = bfc, rid = bquery[["rid"]], ask = FALSE)
+    if (identical(nrow(bquery), 1L)) {
+        rid <- bquery[["rid"]]
+        ## refresh the cached copy; if that fails, e.g., offline, keep it
+        try({
+            if (bfcneedsupdate(bfc, rid))
+                bfcdownload(x = bfc, rid = rid, ask = FALSE)
+        }, silent = TRUE)
+        return(bfcrpath(bfc, rids = rid))
+    }
 
-    bfcrpath(
-        bfc,
-        rnames = url,
-        exact = TRUE,
-        download = TRUE,
-        rtype = "web"
+    tryCatch(
+        bfcrpath(
+            bfc,
+            rnames = url,
+            exact = TRUE,
+            download = TRUE,
+            rtype = "web"
+        ),
+        error = function(e) NA_character_
     )
 }
 
@@ -179,10 +191,29 @@ get_status_from_dcf <- function(status_file) {
 }
 
 get_deprecated_status <- function(version) {
-    if (version %in% c("release", "devel"))
-        version <- BiocManager:::.version_bioc(version)
+    if (version %in% c("release", "devel")) {
+        type <- version
+        ## a character return is BiocManager's explanation of why the
+        ## version could not be determined, e.g., when offline
+        version <- BiocManager:::.version_bioc(type)
+        if (is.character(version)) {
+            handleMessage(
+                "Unable to determine the Bioconductor ", type, " version; ",
+                "skipping the deprecated package check for that version"
+            )
+            return(logical(0L))
+        }
+    }
     status_file_url <- get_deprecated_status_db_url(version)
     status_file <- get_status_file_cache(status_file_url)
+    if (is.na(status_file)) {
+        handleMessage(
+            "Unable to download the Bioconductor ", version, " package ",
+            "status file; skipping the deprecated package check for that ",
+            "version"
+        )
+        return(logical(0L))
+    }
     get_status_from_dcf(status_file)
 }
 
