@@ -1,3 +1,17 @@
+.parseError <- function(infile, outfile, cond) {
+    ## keep the first line, dropping the source context and caret
+    msg <- strsplit(conditionMessage(cond), "\n", fixed = TRUE)[[1L]][1L]
+    ## replace the temporary file path with the source file name
+    msg <- gsub(outfile, basename(infile), msg, fixed = TRUE)
+    if (grepl("\\.Rd$", infile, TRUE))
+        msg <- paste0(msg, " (line numbers refer to the extracted examples)")
+    else if (!identical(infile, outfile))
+        msg <- paste0(msg, " (line numbers refer to the tangled R code)")
+    pd <- getParseData(parse(text = "", keep.source = TRUE))
+    attr(pd, "parse_error") <- msg
+    pd
+}
+
 parseFile <- function(.BiocPackage, infile) {
     dir.create(parse_dir <- tempfile())
     outfile <- file.path(parse_dir, "parseFile.tmp")
@@ -23,8 +37,10 @@ parseFile <- function(.BiocPackage, infile) {
         code <- capture.output(tools::Rd2ex(rd))
         writeLines(code, con=outfile, sep="\n")
     }
-    p <- parse(outfile, keep.source=TRUE)
-    getParseData(p)
+    tryCatch({
+        p <- parse(outfile, keep.source=TRUE)
+        getParseData(p)
+    }, error = function(e) .parseError(infile, outfile, e))
 }
 
 parseFiles <- function(.BiocPackage)
@@ -34,11 +50,23 @@ parseFiles <- function(.BiocPackage)
     vigfiles <- .BiocPackage$VigSources
     files <- c(rfiles, manfiles, vigfiles)
     parsedCode <- structure(vector("list", length(files)), names = files)
+    parseErrors <- character(0L)
     for (file in files)
     {
         df <- parseFile(.BiocPackage, file)
-        if (nrow(df))
+        err <- attr(df, "parse_error")
+        if (!is.null(err))
+            parseErrors <- c(
+                parseErrors, paste0(.getDirFiles(file), ": ", err)
+            )
+        else if (NROW(df))
             parsedCode[[file]] <- df
     }
+    if (length(parseErrors))
+        handleErrorFiles(
+            "Unable to parse R code; checks that rely on parsing will ",
+            "skip these files",
+            messages = parseErrors
+        )
     Filter(Negate(is.null), parsedCode)
 }

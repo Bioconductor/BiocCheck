@@ -696,6 +696,29 @@ incl <- BiocCheck:::parseFile(
 expect_true(all(c("2", "+", "1") %in% incl[, "text"]))
 unlink(temp_dir, recursive = TRUE)
 
+## unparseable Rd examples are reported as an error instead of halting
+temp_dir <- tempfile()
+.bioctest <- create_test_package(
+    test_dir = temp_dir,
+    extraActions = function(path) {
+        dir.create(file.path(path, "man"), showWarnings = FALSE)
+        writeLines(c(
+            "\\name{broken}", "\\alias{broken}", "\\title{Broken}",
+            "\\description{Broken example.}",
+            "\\examples{", "f <- function(x,", "  y = 1)", "}"
+        ), file.path(path, "man", "broken.Rd"))
+    }
+)
+.BiocCheck$zero()
+df <- BiocCheck:::parseFile(.bioctest, .bioctest$manSources)
+expect_identical(nrow(df), 0L)
+expect_true(grepl("unexpected end of input", attr(df, "parse_error")))
+expect_false(grepl("parseFile.tmp", attr(df, "parse_error"), fixed = TRUE))
+parsedCode <- BiocCheck:::parseFiles(.bioctest)
+expect_false(any(grepl("broken.Rd", names(parsedCode), fixed = TRUE)))
+checkCounter("Unparseable Rd example didn't cause error!")
+unlink(temp_dir, recursive = TRUE)
+
 # checkForBrowser ---------------------------------------------------------
 cli::cli_h3("checkForBrowser")
 
