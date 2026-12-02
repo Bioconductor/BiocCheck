@@ -466,7 +466,9 @@ checkDupChunkLabels <- function(vigfiles) {
         vector("logical", length(vigfiles)),
         names = vigfiles
     )
-    for (vfile in vigfiles) {
+    ## Sweave allows duplicate labels, and knitr cannot parse some Sweave
+    ## chunk options, so only check vignettes that are tangled with knitr
+    for (vfile in Filter(.isKnitrTangled, vigfiles)) {
         tempR <- tempfile(fileext=".R")
         tryCatch({
             quiet_knitr_purl(input = vfile, output = tempR, quiet = TRUE)
@@ -598,10 +600,16 @@ quiet_knitr_purl <- function(...)
     )
 }
 
-purl_or_tangle <- function(input, output, quiet, ...) {
-    vigEng <- getVigEnginePkg(input)
+## Rnw vignettes are tangled with Sweave unless they declare a knitr or quarto
+## VignetteEngine; all other vignette sources are tangled with knitr
+.isKnitrTangled <- function(input) {
     vigExt <- tolower(tools::file_ext(input))
-    if (!identical(vigExt, "rnw") || vigEng %in% c("knitr", "quarto"))
+    !identical(vigExt, "rnw") ||
+        getVigEnginePkg(input) %in% c("knitr", "quarto")
+}
+
+purl_or_tangle <- function(input, output, quiet, ...) {
+    if (.isKnitrTangled(input))
         quiet_knitr_purl(input = input, output = output, quiet = quiet, ...)
     else
         utils::Stangle(file = input, output = output, quiet = quiet)

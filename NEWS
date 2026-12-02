@@ -9,6 +9,9 @@ BUG FIXES AND MINOR IMPROVEMENTS
     o `checkForValueSection()` no longer halts with `invalid argument type`
     on packages without man pages, such as books and workflows (@LiNk-NY,
     #271).
+    o `checkDupChunkLabels()` checks only vignettes tangled with knitr. It no
+    longer halts with `! in callr subprocess` on Sweave vignettes whose chunk
+    options knitr cannot parse, such as `<<<eval=F>>=`.
 
 CHANGES IN VERSION 1.50.0
 -----------------------
