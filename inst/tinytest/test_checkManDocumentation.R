@@ -159,6 +159,13 @@ expect_true(
 BiocCheck:::checkForValueSection(.bioctest)
 expect_true(stillZero())
 
+# Case 3: No man pages (e.g., books and workflows) does not error
+.BiocCheck$zero()
+.bioctest <- create_test_package(test_dir = temp_dir)
+expect_identical(length(.bioctest$manSources), 0L)
+expect_silent(BiocCheck:::checkForValueSection(.bioctest))
+expect_true(stillZero())
+
 unlink(temp_dir, recursive = TRUE)
 
 

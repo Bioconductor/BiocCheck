@@ -6,6 +6,8 @@ BUG FIXES AND MINOR IMPROVEMENTS
     o `parseFiles()` reports R code that cannot be parsed in R files, vignette
     code chunks, or Rd examples as an `ERROR` naming the source file, instead
     of halting `BiocCheck` with a parse error from a temporary file.
+    o `checkForValueSection()` no longer halts with `invalid argument type`
+    on packages without man pages, such as books and workflows.
 
 CHANGES IN VERSION 1.50.0
 -----------------------
