@@ -7,7 +7,8 @@ BUG FIXES AND MINOR IMPROVEMENTS
     code chunks, or Rd examples as an `ERROR` naming the source file, instead
     of halting `BiocCheck` with a parse error from a temporary file.
     o `checkForValueSection()` no longer halts with `invalid argument type`
-    on packages without man pages, such as books and workflows.
+    on packages without man pages, such as books and workflows (@LiNk-NY,
+    #271).
 
 CHANGES IN VERSION 1.50.0
 -----------------------
