@@ -12,6 +12,9 @@ BUG FIXES AND MINOR IMPROVEMENTS
     o `checkDupChunkLabels()` checks only vignettes tangled with knitr. It no
     longer halts with `! in callr subprocess` on Sweave vignettes whose chunk
     options knitr cannot parse, such as `<<<eval=F>>=` (@LiNk-NY, #272).
+    o `checkDeprecatedPackages()` no longer halts when the Bioconductor
+    package status file cannot be downloaded. It uses the cached copy when
+    one exists and otherwise skips the check with a message.
 
 CHANGES IN VERSION 1.50.0
 -----------------------
