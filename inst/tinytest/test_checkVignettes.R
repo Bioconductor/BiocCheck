@@ -118,6 +118,46 @@ expect_true(
 )
 .BiocCheck$zero()
 
+## Sweave vignettes are not checked with knitr, which cannot parse some
+## Sweave chunk options (e.g., '<<<eval=F>>=') and rejects duplicate labels
+sweave_lines <- c(
+    "\\documentclass{article}",
+    "\\begin{document}",
+    "<<<eval=F>>=",
+    "1 + 1",
+    "@",
+    "<<dup>>=",
+    "2",
+    "@",
+    "<<dup>>=",
+    "3",
+    "@",
+    "\\end{document}"
+)
+sweave_vig <- tempfile(fileext = ".Rnw")
+writeLines(c("%\\VignetteIndexEntry{Sweave}", sweave_lines), sweave_vig)
+expect_false(BiocCheck:::.isKnitrTangled(sweave_vig))
+expect_silent(BiocCheck:::checkDupChunkLabels(sweave_vig))
+expect_true(stillZero())
+
+## Rnw vignettes that declare the knitr engine are still checked
+knitr_vig <- tempfile(fileext = ".Rnw")
+writeLines(
+    c("%\\VignetteEngine{knitr::knitr}", sweave_lines[-(3:5)]), knitr_vig
+)
+expect_true(BiocCheck:::.isKnitrTangled(knitr_vig))
+BiocCheck:::checkDupChunkLabels(knitr_vig)
+expect_true(
+    any(
+        grepl(
+        pattern="duplicate chunk labels",
+        .BiocCheck$get("error")[["checkDupChunkLabels"]]
+        )
+    )
+)
+unlink(c(sweave_vig, knitr_vig))
+.BiocCheck$zero()
+
 ## check for missing chunk labels in Rmd
 BiocCheck:::checkChunkLabels(
     .bioctest$VigSources["vignettes/testpkg0.Rmd"]
