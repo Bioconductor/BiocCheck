@@ -11,7 +11,7 @@ BUG FIXES AND MINOR IMPROVEMENTS
     #271).
     o `checkDupChunkLabels()` checks only vignettes tangled with knitr. It no
     longer halts with `! in callr subprocess` on Sweave vignettes whose chunk
-    options knitr cannot parse, such as `<<<eval=F>>=`.
+    options knitr cannot parse, such as `<<<eval=F>>=` (@LiNk-NY, #272).
 
 CHANGES IN VERSION 1.50.0
 -----------------------
