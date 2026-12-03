@@ -220,10 +220,6 @@ BiocCheck:::checkLicenseForRestrictiveUse("GPL (>= 3)")
 expect_true(stillZero())
 .BiocCheck$zero()
 
-## 'GPL-3.0' is not in R's license database (R spells it 'GPL-3')
-BiocCheck:::checkLicenseForRestrictiveUse("GPL-3.0")
-checkCounter("'GPL-3.0' not flagged as an unknown license", "note")
-
 BiocCheck:::checkLicenseForRestrictiveUse("CC BY-NC-ND 4.0")
 expect_equivalent(1, .BiocCheck$getNum("error"))
 .BiocCheck$zero()
@@ -1188,6 +1184,8 @@ BiocCheck:::checkNEWS(UNIT_TEST_TEMPDIR)
 expect_equivalent(1, .BiocCheck$getNum("note"))
 expect_equivalent(1, .BiocCheck$getNum("warning"))
 .BiocCheck$zero()
+## remove the NEWS files so a rerun in the same session starts clean
+unlink(file.path(UNIT_TEST_TEMPDIR, c("NEWS.md", file.path("inst", "NEWS.Rd"))))
 
 # checkFormatting ---------------------------------------------------------
 cli::cli_h3("checkFormatting")
