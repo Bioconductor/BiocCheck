@@ -1,6 +1,6 @@
 #' @importFrom tools file_path_sans_ext file_ext parse_Rd Rd2ex
 #' @importFrom utils capture.output data getParseData head packageDescription
-#' @importFrom utils packageVersion globalVariables readCitationFile
+#' @importFrom utils packageVersion globalVariables readCitationFile file_test
 #' @importFrom stringdist stringdistmatrix
 #' @importFrom knitr purl
 #' @importFrom BiocManager available install repositories version
@@ -499,28 +499,33 @@ checkFunctionLengths <- function(parsedCode, pkgname)
     }
 }
 
+## NEWS files that news() can read once the package is installed, in the
+## order it looks for them: NEWS.Rd, then NEWS.md, then NEWS
+.NEWS_FILES <- c(
+    file.path("inst", "NEWS.Rd"),
+    "NEWS.md", file.path("inst", "NEWS.md"),
+    "NEWS", file.path("inst", "NEWS")
+)
+
 checkNEWS <- function(pkgdir)
 {
-    newsFnd <- list.files(
-        path = pkgdir, pattern = "NEWS[\\.Rd|\\.md]*$",
-        recursive = TRUE, full.names = TRUE, include.dirs = FALSE
-    )
+    newsFnd <- .NEWS_FILES[file_test("-f", file.path(pkgdir, .NEWS_FILES))]
     if (!length(newsFnd)) {
         handleNote(
             "Consider adding a NEWS file, so your package news will be ",
             "included in Bioconductor release announcements.")
         return()
     }
-    newsPath <- file.path(basename(dirname(newsFnd)), basename(newsFnd))
     if (length(newsFnd) > 1L) {
         handleNote(
             "More than one NEWS file found.",
             "See ?news for recognition ordering.",
             help_text = "Please remove one of the following: ",
-            messages = newsPath
+            messages = newsFnd
         )
     }
-    news <- head(newsFnd, 1L)
+    newsPath <- head(newsFnd, 1L)
+    news <- file.path(pkgdir, newsPath)
     newsext <- tools::file_ext(news)
     newsextract <- switch(
         newsext,

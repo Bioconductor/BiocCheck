@@ -1187,6 +1187,30 @@ expect_equivalent(1, .BiocCheck$getNum("warning"))
 ## remove the NEWS files so a rerun in the same session starts clean
 unlink(file.path(UNIT_TEST_TEMPDIR, c("NEWS.md", file.path("inst", "NEWS.Rd"))))
 
+## only the files that news() reads count, wherever else 'NEWS' appears
+news_dir <- tempfile()
+dir.create(file.path(news_dir, "inst"), recursive = TRUE)
+dir.create(file.path(news_dir, "vignettes"))
+dir.create(file.path(news_dir, "tests", "fixtures"), recursive = TRUE)
+cat("lalala", file = file.path(news_dir, "NEWS"))
+cat("lalala", file = file.path(news_dir, "vignettes", "NEWS.Rmd"))
+cat("lalala", file = file.path(news_dir, "tests", "fixtures", "oldNEWS"))
+cat("lalala", file = file.path(news_dir, "inst", "NEWS.txt"))
+BiocCheck:::checkNEWS(news_dir)
+expect_true(stillZero())
+## inst/NEWS.Rd is read before NEWS, so its parse failure is reported
+cat("lalala", file = file.path(news_dir, "inst", "NEWS.Rd"))
+BiocCheck:::checkNEWS(news_dir)
+notes <- unlist(.BiocCheck$get("note"), use.names = FALSE)
+warns <- unlist(.BiocCheck$get("warning"), use.names = FALSE)
+expect_true(any(grepl("More than one NEWS file", notes, fixed = TRUE)))
+expect_identical(sum(c("inst/NEWS.Rd", "NEWS") %in% notes), 2L)
+expect_false(any(grepl("NEWS.Rmd|oldNEWS|NEWS.txt", notes)))
+expect_identical(length(warns), 1L)
+expect_true(grepl("inst/NEWS.Rd", warns, fixed = TRUE))
+.BiocCheck$zero()
+unlink(news_dir, recursive = TRUE)
+
 # checkFormatting ---------------------------------------------------------
 cli::cli_h3("checkFormatting")
 
