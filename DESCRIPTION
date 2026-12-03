@@ -1,6 +1,6 @@
 Package: BiocCheck
 Title: Bioconductor-specific package checks
-Version: 1.51.4
+Version: 1.51.5
 Date: 2026-10-28
 Authors@R: c(
     person("Bioconductor", "Package Maintainer", ,
