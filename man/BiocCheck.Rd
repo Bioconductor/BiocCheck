@@ -14,9 +14,9 @@ BiocCheck(
 }
 \arguments{
 \item{package}{\code{character(1)} or \code{.BiocPackage} Either a path to the R
-package source directory or its tarball (\code{.tar.gz}) or an object of class
-\code{BiocPackage}. The \code{BiocCheck} function is designed to run from within the
-base source package directory by default (\code{getwd()}).}
+package source directory or its tarball (\code{.tar.gz} or \code{.tar.xz}) or an
+object of class \code{BiocPackage}. The \code{BiocCheck} function is designed to
+run from within the base source package directory by default (\code{getwd()}).}
 
 \item{checkDir}{\code{character(1)} The directory where the \code{BiocCheck} output
 directory \code{'<packageName>.BiocCheck'} should be placed. By default, it will
@@ -61,8 +61,8 @@ vignette also provides detailed explanations of all the checks performed by
 \code{BiocCheck}.
 
 \code{BiocCheck} is called within R with \code{BiocCheck("package")}
-where \code{package} points to the source directory or the \code{.tar.gz}
-tarball that was created using \verb{R CMD build}.
+where \code{package} points to the source directory or the \code{.tar.gz} or
+\code{.tar.xz} tarball that was created using \verb{R CMD build}.
 
 \strong{Note} that \code{BiocCheck} is complementary to \verb{R CMD check}.
 \verb{R CMD check} should always be run first for best results.

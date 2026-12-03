@@ -39,7 +39,7 @@ issues:
 # Using `BiocCheck`
 
 `BiocCheck` is meant to run within R on a directory containing an R package, or
-a source tarball (`.tar.gz` file):
+a source tarball (`.tar.gz` or `.tar.xz` file):
 
 ```{r usage, eval=FALSE}
 BiocCheck("<packageDirOrTarball>")

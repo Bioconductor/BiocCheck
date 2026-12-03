@@ -14,8 +14,8 @@
 #' `BiocCheck`.
 #'
 #' `BiocCheck` is called within R with `BiocCheck("package")`
-#' where `package` points to the source directory or the `.tar.gz`
-#' tarball that was created using `R CMD build`.
+#' where `package` points to the source directory or the `.tar.gz` or
+#' `.tar.xz` tarball that was created using `R CMD build`.
 #'
 #' **Note** that `BiocCheck` is complementary to `R CMD check`.
 #' `R CMD check` should always be run first for best results.
@@ -86,9 +86,9 @@
 #'     package is installed. By default, this is `.libPaths()[1]`.
 #'
 #' @param package `character(1)` or `.BiocPackage` Either a path to the R
-#'   package source directory or its tarball (`.tar.gz`) or an object of class
-#'   `BiocPackage`. The `BiocCheck` function is designed to run from within the
-#'   base source package directory by default (`getwd()`).
+#'   package source directory or its tarball (`.tar.gz` or `.tar.xz`) or an
+#'   object of class `BiocPackage`. The `BiocCheck` function is designed to
+#'   run from within the base source package directory by default (`getwd()`).
 #'
 #' @param checkDir `character(1)` The directory where the `BiocCheck` output
 #'   directory `'<packageName>.BiocCheck'` should be placed. By default, it will
