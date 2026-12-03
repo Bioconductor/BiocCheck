@@ -16,6 +16,11 @@ BUG FIXES AND MINOR IMPROVEMENTS
     package status file cannot be downloaded. It uses the cached copy when
     one exists and otherwise skips the check with a message (@LiNk-NY,
     #273).
+    o `checkNEWS()` looks only for the NEWS files that `news()` reads
+    (`inst/NEWS.Rd`, `NEWS.md`, `inst/NEWS.md`, `NEWS`, `inst/NEWS`), in
+    that order. Files elsewhere whose names end in `NEWS`, such as
+    `vignettes/NEWS.Rmd`, no longer count or raise a 'More than one NEWS
+    file' NOTE (@LiNk-NY, #276).
 
 CHANGES IN VERSION 1.50.0
 -----------------------
