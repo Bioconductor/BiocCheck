@@ -7,9 +7,20 @@
         msg <- paste0(msg, " (line numbers refer to the extracted examples)")
     else if (!identical(infile, outfile))
         msg <- paste0(msg, " (line numbers refer to the tangled R code)")
-    pd <- getParseData(parse(text = "", keep.source = TRUE))
+    pd <- .emptyParseData()
     attr(pd, "parse_error") <- msg
     pd
+}
+
+## zero-row data frame with the columns of utils::getParseData()
+.emptyParseData <- function() {
+    data.frame(
+        line1 = integer(0L), col1 = integer(0L),
+        line2 = integer(0L), col2 = integer(0L),
+        id = integer(0L), parent = integer(0L),
+        token = character(0L), terminal = logical(0L),
+        text = character(0L)
+    )
 }
 
 parseFile <- function(.BiocPackage, infile) {
