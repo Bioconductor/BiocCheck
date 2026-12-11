@@ -602,15 +602,22 @@ checkSkipOnBioc <- function(pkgdir)
     )
 }
 
+## Drop the YAML front matter: it opens with '---' on the first non-blank
+## line and ends at the next '---' or '...' line. Later '---' lines are
+## Markdown horizontal rules and stay. The 'offset' attribute is the number
+## of leading lines removed.
 .rmYAMLfm <- function(lines) {
-    fm_idx <- grep("^---\\s*$", lines)
     offval <- 0L
-    if (length(fm_idx)) {
-        offval <- max(fm_idx)
-        lines <- lines[-seq(min(fm_idx), offval)]
+    nonblank <- which(nzchar(trimws(lines)))
+    if (length(nonblank) && grepl("^---\\s*$", lines[[nonblank[[1L]]]])) {
+        closing <- grep("^(---|\\.\\.\\.)\\s*$", lines)
+        closing <- closing[closing > nonblank[[1L]]]
+        if (length(closing)) {
+            offval <- closing[[1L]]
+            lines <- lines[-seq_len(offval)]
+        }
     }
-    class(lines) <- c("readLines", class(lines))
-    attributes(lines) <- list(offset = offval)
+    attr(lines, "offset") <- offval
     lines
 }
 

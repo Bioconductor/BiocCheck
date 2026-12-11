@@ -1255,6 +1255,34 @@ expect_true(any(grepl(
 expect_true(any(grepl("NAMESPACE#L2", notes, fixed = TRUE)))
 .BiocCheck$zero()
 
+vignette_test_package <- function(vig_lines) {
+    create_test_package(
+        extraActions = function(path) {
+            dir.create(file.path(path, "vignettes"))
+            writeLines(vig_lines, file.path(path, "vignettes", "test.Rmd"))
+        }
+    )
+}
+
+## a '---' horizontal rule in the body does not extend the front matter
+.bioctest <- vignette_test_package(c(
+    "---",
+    "title: test",
+    "---",
+    "",
+    "before\tthe rule",
+    "",
+    "---",
+    "",
+    "after\tthe rule"
+))
+BiocCheck:::checkFormatting(.bioctest)
+notes <- unlist(.BiocCheck$get("note"), use.names = FALSE)
+expect_true(any(grepl("tabs; 2 lines", notes, fixed = TRUE)))
+expect_true(any(grepl("vignettes/test.Rmd#L5 before", notes, fixed = TRUE)))
+expect_true(any(grepl("vignettes/test.Rmd#L9 after", notes, fixed = TRUE)))
+.BiocCheck$zero()
+
 # checkForPromptComments -------------------------------------------------
 cli::cli_h3("checkForPromptComments")
 
