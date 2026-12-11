@@ -1283,6 +1283,75 @@ expect_true(any(grepl("vignettes/test.Rmd#L5 before", notes, fixed = TRUE)))
 expect_true(any(grepl("vignettes/test.Rmd#L9 after", notes, fixed = TRUE)))
 .BiocCheck$zero()
 
+## Markdown text indents are not checked, nor chunks in other languages
+.bioctest <- vignette_test_package(c(
+    "---",
+    "title: test",
+    "---",
+    "",
+    "* a list item whose text",
+    "  continues on the next line",
+    "1. a numbered item",
+    "   continued",
+    "",
+    "```{python}",
+    "if True:",
+    "  pass",
+    "```",
+    "",
+    "```{r label, echo=FALSE}",
+    "#| fig-cap: a caption",
+    "f <- function() {",
+    "    1",
+    "}",
+    "```",
+    "",
+    "* a list with a chunk",
+    "",
+    "  ```{r}",
+    "  g <- function() {",
+    "      2",
+    "  }",
+    "  ```"
+))
+BiocCheck:::checkFormatting(.bioctest)
+notes <- unlist(.BiocCheck$get("note"), use.names = FALSE)
+expect_false(any(grepl("multiples of 4 spaces", notes, fixed = TRUE)))
+.BiocCheck$zero()
+
+## R chunk lines with 2-space indents still raise the note
+.bioctest <- vignette_test_package(c(
+    "---",
+    "title: test",
+    "---",
+    "",
+    "* text",
+    "  continued",
+    "",
+    "---",
+    "",
+    "```{r}",
+    "#| echo: false",
+    "h <- function() {",
+    "  3",
+    "}",
+    "```",
+    "",
+    "   ```{R}",
+    "   k <- function() {",
+    "     4",
+    "   }",
+    "   ```"
+))
+BiocCheck:::checkFormatting(.bioctest)
+notes <- unlist(.BiocCheck$get("note"), use.names = FALSE)
+expect_true(any(grepl(
+    "multiples of 4 spaces for line indents; 2 lines", notes, fixed = TRUE
+)))
+expect_true(any(grepl("vignettes/test.Rmd#L13   3", notes, fixed = TRUE)))
+expect_true(any(grepl("vignettes/test.Rmd#L19      4", notes, fixed = TRUE)))
+.BiocCheck$zero()
+
 # checkForPromptComments -------------------------------------------------
 cli::cli_h3("checkForPromptComments")
 
