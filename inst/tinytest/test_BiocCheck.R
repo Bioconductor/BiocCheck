@@ -1668,40 +1668,40 @@ expect_true(!BiocCheck:::.valueInParsedRd(mans[[2]], tags[[2]]))
 # packageAlreadyExists -----------------------------------------------------
 cli::cli_h3("packageAlreadyExists")
 
-.BiocCheck$zero()
-nerrors <- 0L
-BiocCheck:::checkIsPackageNameAlreadyInUse("GenomicRanges", "CRAN")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("devtools", "CRAN")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("GenomicRanges", "BioCsoft")
-nerrors <- nerrors + 1L
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("gwascatData", "BioCann")
-nerrors <- nerrors + 1L
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("TENxBrainData", "BioCexp")
-nerrors <- nerrors + 1L
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("annotation", "BioCworkflows")
-nerrors <- nerrors + 1L
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("GenomicRanges", "BioCexp")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("GenomicRanges", "BioCann")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("GenomicRanges", "BioCworkflows")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("ImNotFound", "BioCexp")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("ImNotFound", "BioCann")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("ImNotFound", "BioCworkflows")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("ImNotFound", "CRAN")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
-BiocCheck:::checkIsPackageNameAlreadyInUse("ImNotFound", "BioCsoft")
-expect_equivalent(.BiocCheck$getNum("error"), nerrors)
+## an unreachable repository (offline, HTTP error, hung connection) is tried
+## once, with a short timeout, and its checks are skipped so that the tests
+## neither fail nor exceed the R CMD check time limit
+old_timeout <- options(timeout = 10L)
+repo_reachable <- vapply(
+    c("CRAN", "BioCsoft", "BioCann", "BioCexp", "BioCworkflows"),
+    function(repo) !is.null(BiocCheck:::.read_repo_dcf(repo)),
+    logical(1L)
+)
+expect_name_in_use <- function(pkgName, repo, type = character(0L)) {
+    if (!repo_reachable[[repo]])
+        return(invisible())
+    .BiocCheck$zero()
+    BiocCheck:::checkIsPackageNameAlreadyInUse(pkgName, repo)
+    conds <- c("note", "warning", "error")
+    res <- as.integer(conds %in% type)
+    names(res) <- conds
+    expect_identical(
+        .BiocCheck$getNum(conds), res,
+        info = paste0("'", pkgName, "' in ", repo)
+    )
+}
+expect_name_in_use("GenomicRanges", "CRAN")
+expect_name_in_use("devtools", "CRAN", "warning")
+expect_name_in_use("GenomicRanges", "BioCsoft", "error")
+expect_name_in_use("gwascatData", "BioCann", "error")
+expect_name_in_use("TENxBrainData", "BioCexp", "error")
+expect_name_in_use("annotation", "BioCworkflows", "error")
+expect_name_in_use("GenomicRanges", "BioCexp")
+expect_name_in_use("GenomicRanges", "BioCann")
+expect_name_in_use("GenomicRanges", "BioCworkflows")
+for (repo in names(repo_reachable))
+    expect_name_in_use("ImNotFound", repo)
+options(old_timeout)
 .BiocCheck$zero()
 
 # BiocCheckReporters -------------------------------------------------------

@@ -20,6 +20,11 @@ BUG FIXES AND MINOR IMPROVEMENTS
     package status file cannot be downloaded. It uses the cached copy when
     one exists and otherwise skips the check with a message (@LiNk-NY,
     #273).
+    o `checkIsPackageNameAlreadyInUse()` skips a repository whose package
+    index cannot be read, e.g., offline or on an HTTP error, with a message
+    naming the index URL, and no longer emits `cannot open URL` warnings.
+    Failed status file downloads no longer emit `BiocFileCache` warnings
+    (@LiNk-NY).
     o `checkNEWS()` looks only for the NEWS files that `news()` reads
     (`inst/NEWS.Rd`, `NEWS.md`, `inst/NEWS.md`, `NEWS`, `inst/NEWS`), in
     that order. Files elsewhere whose names end in `NEWS`, such as

@@ -142,13 +142,16 @@ get_status_file_cache <- function(url) {
         return(bfcrpath(bfc, rids = rid))
     }
 
+    ## the caller reports a failed download; drop BiocFileCache's warnings
     tryCatch(
-        bfcrpath(
-            bfc,
-            rnames = url,
-            exact = TRUE,
-            download = TRUE,
-            rtype = "web"
+        suppressWarnings(
+            bfcrpath(
+                bfc,
+                rnames = url,
+                exact = TRUE,
+                download = TRUE,
+                rtype = "web"
+            )
         ),
         error = function(e) NA_character_
     )

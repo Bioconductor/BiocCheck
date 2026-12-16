@@ -766,6 +766,9 @@ verify that your code runs as intended after you re-format your code.
     with the same name (case differences are ignored) cannot  exist in
     _Bioconductor_ (`ERROR`).
 
+When a repository's package index cannot be read, e.g., offline, the check
+for that repository is skipped with a message.
+
 ## bioc-devel Subscription Check
 
 **Checking for bioc-devel mailing list subscription...**

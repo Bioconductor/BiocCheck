@@ -759,6 +759,44 @@ checkFormatting <- function(.BiocPackage, nlines = 6L)
     }
 }
 
+.repo_index_url <- function(
+    repo = c(
+        "CRAN", "BioCsoft", "BioCann", "BioCexp", "BioCworkflows", "BioCbooks"
+    )
+) {
+    repo <- match.arg(repo)
+    switch(
+        repo,
+        CRAN = paste(
+            BiocManager::repositories()[repo],
+            "src", "contrib", "PACKAGES", sep = "/"
+        ),
+        BioCsoft = "https://bioconductor.org/packages/devel/bioc/VIEWS",
+        BioCann =
+            "https://bioconductor.org/packages/devel/data/annotation/VIEWS",
+        BioCexp =
+            "https://bioconductor.org/packages/devel/data/experiment/VIEWS",
+        BioCworkflows =
+            "https://bioconductor.org/packages/devel/workflows/VIEWS",
+        BioCbooks =
+            "https://bioconductor.org/packages/devel/books/VIEWS"
+    )
+}
+
+## read a repository's package index; NULL when it cannot be read, e.g.,
+## offline or the server returns an HTTP error
+.read_repo_dcf <- function(repo) {
+    conn <- url(.repo_index_url(repo))
+    on.exit(close(conn))
+    dcf <- tryCatch(
+        suppressWarnings(read.dcf(conn, fields = "Package")),
+        error = function(e) NULL
+    )
+    if (is.null(dcf) || !nrow(dcf))
+        return(NULL)
+    dcf
+}
+
 checkIsPackageNameAlreadyInUse <- function(
     pkgName,
     repo = c(
@@ -775,31 +813,12 @@ checkIsPackageNameAlreadyInUse <- function(
             "Bioconductor release."
         )
 
-    repo.url <- switch(
-        repo,
-        CRAN = paste(
-            BiocManager::repositories()[repo],
-            "src", "contrib", "PACKAGES", sep = "/"
-        ),
-        BioCsoft = "https://bioconductor.org/packages/devel/bioc/VIEWS",
-        BioCann =
-            "https://bioconductor.org/packages/devel/data/annotation/VIEWS",
-        BioCexp =
-            "https://bioconductor.org/packages/devel/data/experiment/VIEWS",
-        BioCworkflows =
-            "https://bioconductor.org/packages/devel/workflows/VIEWS",
-        BioCbooks =
-            "https://bioconductor.org/packages/devel/books/VIEWS"
-    )
-
-    conn <- url(repo.url)
-    on.exit({ close(conn) })
-    dcf <- try(read.dcf(conn), silent = TRUE)
-    if (is(dcf, "try-error"))
+    dcf <- .read_repo_dcf(repo)
+    if (is.null(dcf))
         return(
             handleMessage(
-                "Unable to access repository ",
-                BiocManager::repositories()[repo]
+                "Unable to access repository ", .repo_index_url(repo),
+                "; skipping the package name check for that repository"
             )
         )
 
