@@ -159,7 +159,42 @@ expect_true(
 BiocCheck:::checkForValueSection(.bioctest)
 expect_true(stillZero())
 
-# Case 3: No man pages (e.g., books and workflows) does not error
+# Case 3: Package-level pages without a value section are skipped, both
+# roxygen2 >= 7.3 style (`<pkg>-package` alias, no docType) and
+# `\docType{package}` style
+.BiocCheck$zero()
+.bioctest <- create_test_package(
+    test_dir = temp_dir,
+    extraActions = function(path) {
+        pkgname <- basename(path)
+        mandir <- file.path(path, "man")
+        dir.create(mandir, recursive = TRUE)
+        cat(
+            sprintf(
+                "\\name{%1$s-package}
+                \\alias{%1$s-package}
+                \\title{%1$s: a test package}
+                \\description{A test package}
+                ",
+                pkgname
+            ),
+            file = file.path(mandir, paste0(pkgname, "-package.Rd"))
+        )
+        cat(
+            "\\name{pkgdoc}
+            \\alias{pkgdoc}
+            \\docType{package}
+            \\title{pkgdoc}
+            \\description{pkgdoc}
+            ",
+            file = file.path(mandir, "pkgdoc.Rd")
+        )
+    }
+)
+BiocCheck:::checkForValueSection(.bioctest)
+expect_true(stillZero())
+
+# Case 4: No man pages (e.g., books and workflows) does not error
 .BiocCheck$zero()
 .bioctest <- create_test_package(test_dir = temp_dir)
 expect_identical(length(.bioctest$manSources), 0L)

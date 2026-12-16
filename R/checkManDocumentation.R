@@ -84,6 +84,14 @@ checkForPromptComments <- function(.BiocPackage) {
     )
 }
 
+.isPackageRd <- function(rd, tags, pkgname) {
+    if (missing(tags))
+        tags <- .RdTags(rd)
+    "package" %in% trimws(docType(rd, tags)) ||
+        paste0(pkgname, "-package") %in%
+            trimws(.tagsExtract(rd, tags = tags, Tag = "\\alias"))
+}
+
 .formatsInParsedRd <- function(rd, tags) {
     formats <- .tagsExtract(rd, tags, "\\format")
     value <- paste(formats, collapse = "")
@@ -127,6 +135,15 @@ checkForValueSection <- function(.BiocPackage) {
     docTypes[isInternal] <- "internal"
     isData <- docTypes == "data"
     docTypes[!lengths(docTypes) | (hasUsage & !isInternal & !isData)] <- "fun"
+    isPackage <- vapply(
+        seq_along(all_rds),
+        function(i) .isPackageRd(
+            all_rds[[i]], tags = all_tags[[i]],
+            pkgname = .BiocPackage$packageName
+        ),
+        logical(1L)
+    )
+    docTypes[isPackage] <- "package"
     funs <- lapply(docTypes, .whichRdCheck)
     ok <- unlist(Map(
         function(afun, rds, atags) {
