@@ -24,7 +24,6 @@ importFrom(BiocFileCache,
 importFrom(BiocManager,
   available,
   install,
-  repositories,
   version
 )
 importFrom(cli,symbol)
