@@ -766,9 +766,11 @@ verify that your code runs as intended after you re-format your code.
     with the same name (case differences are ignored) cannot  exist in
     _Bioconductor_ (`ERROR`).
 
-When a repository's package index cannot be read, e.g., offline, the check
-for that repository is skipped with a message. The CRAN check always reads
-the source package index from `https://cloud.r-project.org`.
+When a repository's package index cannot be read, e.g., offline, the name is
+not checked against that repository and a `NOTE` names the index URL. The CRAN check reads the
+source package index from the CRAN mirror in `getOption("repos")`, then from
+`https://cloud.r-project.org` when no mirror is set or the mirror has no
+source index.
 
 ## bioc-devel Subscription Check
 

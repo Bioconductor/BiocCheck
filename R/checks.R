@@ -759,6 +759,19 @@ checkFormatting <- function(.BiocPackage, nlines = 6L)
     }
 }
 
+## CRAN source package index URLs to try, in order: the configured mirror,
+## then cloud.r-project.org, which is used when no mirror is set or the
+## mirror has no source index, e.g., it serves only binaries
+.cran_index_urls <- function(repos = getOption("repos")) {
+    mirror <- unname(repos["CRAN"])
+    mirrors <- "https://cloud.r-project.org"
+    if (length(mirror) && !is.na(mirror) && nzchar(mirror) &&
+        !identical(mirror, "@CRAN@"))
+        mirrors <- c(sub("/+$", "", mirror), mirrors)
+    paste0(unique(mirrors), "/src/contrib/PACKAGES")
+}
+
+## package index URLs to try, in order
 .repo_index_url <- function(
     repo = c(
         "CRAN", "BioCsoft", "BioCann", "BioCexp", "BioCworkflows", "BioCbooks"
@@ -767,9 +780,7 @@ checkFormatting <- function(.BiocPackage, nlines = 6L)
     repo <- match.arg(repo)
     switch(
         repo,
-        ## a fixed source mirror; the user's CRAN repository may serve
-        ## only binaries, which have no src/contrib/PACKAGES index
-        CRAN = "https://cloud.r-project.org/src/contrib/PACKAGES",
+        CRAN = .cran_index_urls(),
         BioCsoft = "https://bioconductor.org/packages/devel/bioc/VIEWS",
         BioCann =
             "https://bioconductor.org/packages/devel/data/annotation/VIEWS",
@@ -782,10 +793,10 @@ checkFormatting <- function(.BiocPackage, nlines = 6L)
     )
 }
 
-## read a repository's package index; NULL when it cannot be read, e.g.,
-## offline or the server returns an HTTP error
-.read_repo_dcf <- function(repo) {
-    conn <- url(.repo_index_url(repo))
+## read the Package field of a PACKAGES or VIEWS index; NULL when it cannot
+## be read or lists no packages
+.read_dcf_url <- function(index_url) {
+    conn <- url(index_url)
     on.exit(close(conn))
     dcf <- tryCatch(
         suppressWarnings(read.dcf(conn, fields = "Package")),
@@ -796,11 +807,23 @@ checkFormatting <- function(.BiocPackage, nlines = 6L)
     dcf
 }
 
+## read a repository's package index from the first URL that works; NULL
+## when none can be read, e.g., offline or an HTTP error
+.read_repo_dcf <- function(repo, index_urls = .repo_index_url(repo)) {
+    for (index_url in index_urls) {
+        dcf <- .read_dcf_url(index_url)
+        if (!is.null(dcf))
+            return(dcf)
+    }
+    NULL
+}
+
 checkIsPackageNameAlreadyInUse <- function(
     pkgName,
     repo = c(
         "CRAN", "BioCsoft", "BioCann", "BioCexp", "BioCworkflows", "BioCbooks"
-    )
+    ),
+    index_urls = .repo_index_url(repo)
 ) {
     repo <- match.arg(repo)
     msg <- paste0("'", pkgName, "' already exists in Bioconductor.")
@@ -812,12 +835,15 @@ checkIsPackageNameAlreadyInUse <- function(
             "Bioconductor release."
         )
 
-    dcf <- .read_repo_dcf(repo)
+    dcf <- .read_repo_dcf(repo, index_urls)
+    ## a note, not a message, so that the unchecked repository, where the
+    ## name could be in use, shows in the summary
     if (is.null(dcf))
         return(
-            handleMessage(
-                "Unable to access repository ", .repo_index_url(repo),
-                "; skipping the package name check for that repository"
+            handleNote(
+                "Unable to read the ", repo, " package index (",
+                paste(index_urls, collapse = " or "),
+                "); the package name was not checked against it."
             )
         )
 

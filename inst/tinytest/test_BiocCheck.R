@@ -1668,6 +1668,97 @@ expect_true(!BiocCheck:::.valueInParsedRd(mans[[2]], tags[[2]]))
 # packageAlreadyExists -----------------------------------------------------
 cli::cli_h3("packageAlreadyExists")
 
+## the CRAN index comes from the configured mirror, then cloud.r-project.org
+cloud_index <- "https://cloud.r-project.org/src/contrib/PACKAGES"
+expect_identical(
+    BiocCheck:::.cran_index_urls(c(CRAN = "@CRAN@")), cloud_index
+)
+expect_identical(
+    BiocCheck:::.cran_index_urls(c(CRAN = "https://cran.example.org/")),
+    c("https://cran.example.org/src/contrib/PACKAGES", cloud_index)
+)
+expect_identical(
+    BiocCheck:::.cran_index_urls(c(CRAN = "https://cloud.r-project.org")),
+    cloud_index
+)
+expect_identical(BiocCheck:::.cran_index_urls(character(0L)), cloud_index)
+expect_identical(BiocCheck:::.cran_index_urls(NULL), cloud_index)
+expect_identical(
+    BiocCheck:::.cran_index_urls(c(BioCsoft = "https://bioc.example.org")),
+    cloud_index
+)
+
+## reading a PACKAGES index: the Package field, or NULL when the index is
+## missing or lists no packages
+index_file <- tempfile("PACKAGES")
+writeLines(
+    c(
+        "Package: pkgA", "Version: 1.0", "Depends: R (>= 4.0)", "",
+        "Package: pkgB", "Version: 0.1", ""
+    ),
+    index_file
+)
+index_dcf <- BiocCheck:::.read_dcf_url(paste0("file://", index_file))
+expect_identical(colnames(index_dcf), "Package")
+expect_identical(unname(index_dcf[, "Package"]), c("pkgA", "pkgB"))
+expect_null(BiocCheck:::.read_dcf_url(paste0("file://", tempfile())))
+writeLines(character(0L), index_file)
+expect_null(BiocCheck:::.read_dcf_url(paste0("file://", index_file)))
+unlink(index_file)
+
+## a local mirror is read without contacting cloud.r-project.org
+local_cran <- tempfile()
+dir.create(file.path(local_cran, "src", "contrib"), recursive = TRUE)
+writeLines(
+    c("Package: LocalOnlyPkg", "Version: 1.0", ""),
+    file.path(local_cran, "src", "contrib", "PACKAGES")
+)
+old_repos <- options(repos = c(CRAN = paste0("file://", local_cran)))
+expect_identical(
+    unname(BiocCheck:::.read_repo_dcf("CRAN")[, "Package"]), "LocalOnlyPkg"
+)
+.BiocCheck$zero()
+BiocCheck:::checkIsPackageNameAlreadyInUse("localonlypkg", "CRAN")
+checkCounter("CRAN name match in a local mirror", "warning")
+options(old_repos)
+unlink(local_cran, recursive = TRUE)
+
+## offline: Bioconductor VIEWS index in a local file; an index that cannot
+## be read is reported as a note, silently, and the next URL is tried
+views_file <- tempfile("VIEWS")
+writeLines(
+    c("Package: LocalBiocPkg", "Version: 1.0", "biocViews: Software", ""),
+    views_file
+)
+views_url <- paste0("file://", views_file)
+missing_url <- paste0("file://", tempfile("VIEWS"))
+expect_silent(BiocCheck:::.read_repo_dcf("BioCsoft", missing_url))
+expect_null(BiocCheck:::.read_repo_dcf("BioCsoft", missing_url))
+expect_identical(
+    unname(
+        BiocCheck:::.read_repo_dcf(
+            "BioCsoft", c(missing_url, views_url)
+        )[, "Package"]
+    ),
+    "LocalBiocPkg"
+)
+.BiocCheck$zero()
+BiocCheck:::checkIsPackageNameAlreadyInUse(
+    "localbiocpkg", "BioCsoft", index_urls = c(missing_url, views_url)
+)
+checkCounter("Bioconductor name match in a local VIEWS file", "error")
+BiocCheck:::checkIsPackageNameAlreadyInUse(
+    "ImNotFound", "BioCsoft", index_urls = views_url
+)
+expect_true(stillZero())
+expect_silent(
+    BiocCheck:::checkIsPackageNameAlreadyInUse(
+        "LocalBiocPkg", "BioCann", index_urls = missing_url
+    )
+)
+checkCounter("Unreadable package index did not give a note", "note")
+unlink(views_file)
+
 ## an unreachable repository (offline, HTTP error, hung connection) is tried
 ## once, with a short timeout, and its checks are skipped so that the tests
 ## neither fail nor exceed the R CMD check time limit
