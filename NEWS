@@ -25,6 +25,10 @@ BUG FIXES AND MINOR IMPROVEMENTS
     naming the index URL, and no longer emits `cannot open URL` warnings.
     Failed status file downloads no longer emit `BiocFileCache` warnings
     (@LiNk-NY).
+    o The CRAN package name check reads the source package index from
+    `https://cloud.r-project.org`. It was skipped when the CRAN repository
+    in `getOption("repos")` served only binary packages, such as r-universe
+    or Posit Package Manager Linux binaries (@LiNk-NY).
     o `checkNEWS()` looks only for the NEWS files that `news()` reads
     (`inst/NEWS.Rd`, `NEWS.md`, `inst/NEWS.md`, `NEWS`, `inst/NEWS`), in
     that order. Files elsewhere whose names end in `NEWS`, such as

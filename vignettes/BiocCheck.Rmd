@@ -767,7 +767,8 @@ verify that your code runs as intended after you re-format your code.
     _Bioconductor_ (`ERROR`).
 
 When a repository's package index cannot be read, e.g., offline, the check
-for that repository is skipped with a message.
+for that repository is skipped with a message. The CRAN check always reads
+the source package index from `https://cloud.r-project.org`.
 
 ## bioc-devel Subscription Check
 

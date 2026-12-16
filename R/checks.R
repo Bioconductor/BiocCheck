@@ -3,7 +3,7 @@
 #' @importFrom utils packageVersion globalVariables readCitationFile file_test
 #' @importFrom stringdist stringdistmatrix
 #' @importFrom knitr purl
-#' @importFrom BiocManager available install repositories version
+#' @importFrom BiocManager available install version
 #' @import biocViews methods
 
 # Checks for BiocCheck ----------------------------------------------------
@@ -767,10 +767,9 @@ checkFormatting <- function(.BiocPackage, nlines = 6L)
     repo <- match.arg(repo)
     switch(
         repo,
-        CRAN = paste(
-            BiocManager::repositories()[repo],
-            "src", "contrib", "PACKAGES", sep = "/"
-        ),
+        ## a fixed source mirror; the user's CRAN repository may serve
+        ## only binaries, which have no src/contrib/PACKAGES index
+        CRAN = "https://cloud.r-project.org/src/contrib/PACKAGES",
         BioCsoft = "https://bioconductor.org/packages/devel/bioc/VIEWS",
         BioCann =
             "https://bioconductor.org/packages/devel/data/annotation/VIEWS",
