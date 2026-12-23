@@ -97,7 +97,7 @@ checkCodingPractice <- function(.BiocPackage, parsedCode)
     )
     if(length(msg_sys)) {
         handleNoteFiles(
-            " Avoid system() ; use system2()",
+            " Avoid system(); use system2()",
             messages = msg_sys
         )
     }
