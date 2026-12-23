@@ -529,9 +529,9 @@ directory.
     flagged with a `NOTE`.
 
 * New submissions should not use any `.Deprecated`, `.Defunct`, `lifeCycle`,
-    `deprecate_warn`, or `deprecate_stop` function calls (`WARNING`). Existing
-    packages should evolve these functions after a Bioconductor release
-    according to the [package guidelines][6].
+    `deprecate_warn`, or `deprecate_stop` function calls (`WARNING` with
+    `--new-package`). Existing packages should evolve these functions after a
+    Bioconductor release according to the [package guidelines][6] (`NOTE`).
 
 [6]: https://contributions.bioconductor.org/deprecation.html
 

@@ -391,7 +391,10 @@ BiocCheckSource <- function(.BiocPackage, debug, dots) {
 
     if (.isNULLorFALSE(dots[["no-check-coding-practices"]])) {
         handleCheck("Checking coding practice...")
-        checkCodingPractice(.BiocPackage, parsedCode)
+        checkCodingPractice(
+            .BiocPackage, parsedCode,
+            isNewPackage = isTRUE(dots[["new-package"]])
+        )
     }
 
     if (.isNULLorFALSE(dots[["no-check-function-len"]])) {
