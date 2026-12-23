@@ -848,6 +848,18 @@ msg <- BiocCheck:::findSymbolsInRFiles(
 expect_equivalent(length(msg), 2L)
 .BiocCheck$zero()
 
+# existing packages get a NOTE
+BiocCheck:::checkDeprecatedUsage(.bioctest)
+expect_equivalent(.BiocCheck$getNum("note"), 1L)
+expect_equivalent(.BiocCheck$getNum("warning"), 0L)
+.BiocCheck$zero()
+
+# new packages get a WARNING
+BiocCheck:::checkDeprecatedUsage(.bioctest, isNewPackage = TRUE)
+expect_equivalent(.BiocCheck$getNum("note"), 0L)
+expect_equivalent(.BiocCheck$getNum("warning"), 1L)
+.BiocCheck$zero()
+
 # checkEqInAssignment -----------------------------------------------------
 cli::cli_h3("checkEqInAssignment")
 

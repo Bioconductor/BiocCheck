@@ -1,6 +1,35 @@
 # check R coding practice -------------------------------------------------
 
-checkCodingPractice <- function(.BiocPackage, parsedCode)
+# Existing packages should update these calls after every release; new packages
+# have no released functions to deprecate
+checkDeprecatedUsage <- function(.BiocPackage, isNewPackage = FALSE)
+{
+    msg_depr <- findSymbolsInRFiles(
+        .BiocPackage,
+        c(
+            ".Deprecated", ".Defunct", "lifeCycle",
+            "deprecate_warn", "deprecate_stop"
+        ),
+        "SYMBOL_FUNCTION_CALL"
+    )
+    if (length(msg_depr)) {
+        if (isNewPackage)
+            handleWarning(
+                "Remove .Deprecated / .Defunct usage in new packages (found ",
+                length(msg_depr), " times)",
+                messages = msg_depr
+            )
+        else
+            handleNote(
+                "Update .Deprecated / .Defunct usage after each release ",
+                "(found ", length(msg_depr), " times)",
+                messages = msg_depr
+            )
+    }
+}
+
+checkCodingPractice <-
+    function(.BiocPackage, parsedCode, isNewPackage = FALSE)
 {
     package_name <- .BiocPackage$packageName
     pkgdir <- .BiocPackage$sourceDir
@@ -130,22 +159,8 @@ checkCodingPractice <- function(.BiocPackage, parsedCode)
         )
     }
 
-    # .Deprecated / .Defunct usage should be updated after every release
-    msg_depr <- findSymbolsInRFiles(
-        .BiocPackage,
-        c(
-            ".Deprecated", ".Defunct", "lifeCycle",
-            "deprecate_warn", "deprecate_stop"
-        ),
-        "SYMBOL_FUNCTION_CALL"
-    )
-    if (length(msg_depr)) {
-        handleWarning(
-            ".Deprecated / .Defunct usage (found ",
-            length(msg_depr), " times)",
-            messages = msg_depr
-        )
-    }
+    # .Deprecated / .Defunct usage
+    checkDeprecatedUsage(.BiocPackage, isNewPackage)
 
     handleCheck("Checking parsed R code in R directory, examples, vignettes...")
 

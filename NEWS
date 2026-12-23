@@ -49,6 +49,8 @@ BUG FIXES AND MINOR IMPROVEMENTS
     list continuation lines, and chunks in other languages are no longer
     checked; indents inside chunks nested in lists count from the chunk
     fence. The long-line and tab checks still cover every line (@LiNk-NY).
+    o `.Deprecated` / `.Defunct` usage is reported as a `NOTE` for existing
+    packages. It remains a `WARNING` with `--new-package` (@LiNk-NY).
 
 CHANGES IN VERSION 1.50.0
 -----------------------
